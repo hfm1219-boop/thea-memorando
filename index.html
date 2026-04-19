@@ -1,0 +1,2410 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>THEA · Memorando de Inversión</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+/* ============================================================
+   THEA · MEMORANDO DE INVERSIÓN
+   Diseño editorial interactivo
+   ============================================================ */
+
+:root {
+  --coral:       #F24E1E;
+  --coral-dark:  #CC3F15;
+  --coral-deep:  #8B2A0C;
+  --cream:       #F4EADA;
+  --cream-soft:  #FAF3E3;
+  --cream-dark:  #E8DCC4;
+  --yellow:      #F9D84A;
+  --yellow-warm: #F5C944;
+  --ink:         #1A1108;
+  --ink-soft:    #3B2A1A;
+  --muted:       #7A6852;
+  --line:        #D9C8A9;
+  --white:       #FFFFFF;
+  --shadow:      0 20px 60px -20px rgba(26,17,8,.35);
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html {
+  scroll-behavior: smooth;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+body {
+  background: var(--cream);
+  color: var(--ink);
+  font-family: 'Geist', -apple-system, sans-serif;
+  font-weight: 400;
+  line-height: 1.5;
+  overflow-x: hidden;
+  cursor: default;
+}
+
+/* Grain/noise texture sobre todo */
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  opacity: .06;
+  mix-blend-mode: multiply;
+  z-index: 9999;
+  background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+::selection { background: var(--coral); color: var(--cream); }
+
+/* ============================================================
+   BARRA DE PROGRESO SUPERIOR
+   ============================================================ */
+.progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--coral) 0%, var(--yellow) 100%);
+  z-index: 10000;
+  width: 0%;
+  transition: width .1s linear;
+  box-shadow: 0 0 12px rgba(242,78,30,.4);
+}
+
+/* ============================================================
+   NAVEGACIÓN LATERAL
+   ============================================================ */
+.nav-dots {
+  position: fixed;
+  right: 28px;
+  top: 50%;
+  transform: translateY(-50%);
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  mix-blend-mode: difference;
+}
+
+.nav-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: rgba(255,255,255,.3);
+  border: none;
+  cursor: pointer;
+  padding: 0;
+  transition: all .3s ease;
+  position: relative;
+}
+
+.nav-dot::after {
+  content: attr(data-label);
+  position: absolute;
+  right: 20px;
+  top: 50%;
+  transform: translateY(-50%);
+  background: var(--ink);
+  color: var(--cream);
+  padding: 4px 10px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .2s;
+  border-radius: 2px;
+}
+
+.nav-dot:hover::after { opacity: 1; }
+.nav-dot:hover, .nav-dot.active {
+  background: var(--yellow);
+  transform: scale(1.5);
+}
+
+/* ============================================================
+   ENCABEZADO PERSISTENTE
+   ============================================================ */
+.top-bar {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  padding: 18px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  z-index: 999;
+  mix-blend-mode: difference;
+  color: var(--cream);
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  pointer-events: none;
+}
+.top-bar .brand { font-family: 'Fraunces', serif; font-style: italic; font-size: 18px; letter-spacing: 0; text-transform: lowercase; font-weight: 500;}
+
+/* ============================================================
+   TIPOGRAFÍA GLOBAL
+   ============================================================ */
+h1, h2, h3 {
+  font-family: 'Fraunces', serif;
+  font-weight: 400;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+}
+
+.eyebrow {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  color: var(--coral);
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.eyebrow::before {
+  content: '';
+  width: 28px; height: 1px;
+  background: currentColor;
+}
+
+.title-display {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 400;
+  font-size: clamp(2.5rem, 6vw, 5.5rem);
+  line-height: 1;
+  letter-spacing: -.03em;
+}
+
+.title-display em {
+  font-style: normal;
+}
+
+.lead {
+  font-family: 'Fraunces', serif;
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  line-height: 1.45;
+  font-weight: 400;
+  color: var(--ink-soft);
+  max-width: 640px;
+}
+
+/* ============================================================
+   SECCIONES GENERALES
+   ============================================================ */
+section {
+  min-height: 100vh;
+  padding: 8vh 8vw;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+}
+
+section .section-num {
+  position: absolute;
+  top: 40px;
+  right: 40px;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: clamp(4rem, 10vw, 10rem);
+  color: transparent;
+  -webkit-text-stroke: 1px currentColor;
+  opacity: .18;
+  line-height: 1;
+  pointer-events: none;
+  user-select: none;
+}
+
+/* Backgrounds alternos */
+.bg-coral { background: var(--coral); color: var(--cream); }
+.bg-coral .eyebrow, .bg-coral h1, .bg-coral h2, .bg-coral h3 { color: var(--cream); }
+.bg-coral .eyebrow { color: var(--yellow); }
+.bg-coral .lead { color: rgba(255,255,255,.88); }
+
+.bg-ink { background: var(--ink); color: var(--cream); }
+.bg-ink .eyebrow { color: var(--yellow); }
+.bg-ink h1, .bg-ink h2, .bg-ink h3 { color: var(--cream); }
+.bg-ink .lead { color: rgba(244,234,218,.8); }
+
+/* ============================================================
+   REVEAL ANIMATIONS
+   ============================================================ */
+.reveal {
+  opacity: 0;
+  transform: translateY(40px);
+  transition: opacity .9s cubic-bezier(.2,.7,.2,1), transform .9s cubic-bezier(.2,.7,.2,1);
+}
+.reveal.in {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-stagger > * {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1);
+}
+.reveal-stagger.in > * {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-stagger.in > *:nth-child(1) { transition-delay: .05s; }
+.reveal-stagger.in > *:nth-child(2) { transition-delay: .15s; }
+.reveal-stagger.in > *:nth-child(3) { transition-delay: .25s; }
+.reveal-stagger.in > *:nth-child(4) { transition-delay: .35s; }
+.reveal-stagger.in > *:nth-child(5) { transition-delay: .45s; }
+.reveal-stagger.in > *:nth-child(6) { transition-delay: .55s; }
+
+/* ============================================================
+   COVER / SLIDE 1
+   ============================================================ */
+#cover {
+  background: var(--coral);
+  color: var(--cream);
+  justify-content: space-between;
+  min-height: 100vh;
+  padding: 48px 40px 40px;
+}
+
+.cover-mesh {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .8;
+  background:
+    radial-gradient(800px circle at 20% 15%, rgba(249,216,74,.35), transparent 50%),
+    radial-gradient(900px circle at 85% 80%, rgba(204,63,21,.6), transparent 55%),
+    radial-gradient(600px circle at 70% 20%, rgba(249,216,74,.18), transparent 45%);
+  animation: meshShift 18s ease-in-out infinite alternate;
+}
+
+@keyframes meshShift {
+  0% { transform: translate(0,0) scale(1); }
+  50% { transform: translate(-3%, 2%) scale(1.05); }
+  100% { transform: translate(2%, -3%) scale(1.02); }
+}
+
+.cover-top, .cover-bot {
+  position: relative; z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  opacity: .9;
+}
+
+.cover-top span, .cover-bot span { display: flex; align-items: center; gap: 10px; }
+.cover-top .dot, .cover-bot .dot {
+  width: 6px; height: 6px;
+  background: var(--yellow);
+  border-radius: 50%;
+  animation: pulse 1.8s ease-in-out infinite;
+}
+@keyframes pulse {
+  0%, 100% { opacity: 1; transform: scale(1); }
+  50% { opacity: .5; transform: scale(.7); }
+}
+
+.cover-center {
+  position: relative; z-index: 2;
+  text-align: center;
+  margin: 0 auto;
+  padding: 4vh 0;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.cover-eyebrow {
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  letter-spacing: .4em;
+  text-transform: uppercase;
+  margin-bottom: 3vh;
+  opacity: 0;
+  animation: fadeIn 1s ease .3s forwards;
+}
+
+.thea-wordmark {
+  font-family: 'Fraunces', serif;
+  font-weight: 300;
+  font-style: italic;
+  font-size: clamp(8rem, 22vw, 22rem);
+  line-height: .85;
+  color: var(--yellow);
+  letter-spacing: -.05em;
+  position: relative;
+  display: inline-block;
+}
+
+.thea-wordmark span {
+  display: inline-block;
+  opacity: 0;
+  transform: translateY(60px) rotate(-8deg);
+  animation: letterIn .9s cubic-bezier(.2,.8,.2,1) forwards;
+}
+.thea-wordmark span:nth-child(1) { animation-delay: .5s; }
+.thea-wordmark span:nth-child(2) { animation-delay: .65s; }
+.thea-wordmark span:nth-child(3) { animation-delay: .8s; }
+.thea-wordmark span:nth-child(4) { animation-delay: .95s; }
+
+@keyframes letterIn {
+  to { opacity: 1; transform: translateY(0) rotate(0); }
+}
+@keyframes fadeIn { to { opacity: 1; } }
+
+.cover-tagline {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(1.2rem, 2vw, 1.8rem);
+  margin-top: 3vh;
+  opacity: 0;
+  animation: fadeIn 1s ease 1.3s forwards;
+}
+
+.cover-meta {
+  position: relative; z-index: 2;
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-end;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fadeIn 1s ease 1.6s forwards;
+}
+
+.scroll-hint {
+  position: absolute;
+  bottom: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 3;
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+  opacity: 0;
+  animation: fadeIn 1s ease 2s forwards, float 2s ease-in-out 2s infinite;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+.scroll-hint::after {
+  content: '';
+  width: 1px;
+  height: 24px;
+  background: currentColor;
+  display: block;
+}
+@keyframes float {
+  0%, 100% { transform: translate(-50%, 0); }
+  50% { transform: translate(-50%, 6px); }
+}
+
+/* ============================================================
+   TESIS (S2) - dos columnas
+   ============================================================ */
+.two-col {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 6vw;
+  margin-top: 4vh;
+}
+
+.col-block {
+  padding: 32px;
+  border: 1px solid var(--line);
+  position: relative;
+  background: var(--cream-soft);
+  transition: transform .4s cubic-bezier(.2,.7,.2,1), box-shadow .4s;
+}
+.col-block:hover {
+  transform: translateY(-6px);
+  box-shadow: var(--shadow);
+}
+
+.col-block h3 {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--coral);
+  margin-bottom: 20px;
+  font-weight: 500;
+}
+
+.col-block.descartado h3 { color: var(--muted); }
+.col-block.descartado ul li { text-decoration: line-through; text-decoration-thickness: 1px; text-decoration-color: rgba(122,104,82,.5); opacity: .7; }
+
+.col-block ul {
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.col-block ul li {
+  font-family: 'Fraunces', serif;
+  font-size: 1.05rem;
+  line-height: 1.4;
+  padding-left: 24px;
+  position: relative;
+}
+.col-block ul li::before {
+  content: '';
+  position: absolute;
+  left: 0; top: .7em;
+  width: 12px; height: 1px;
+  background: var(--coral);
+}
+.col-block.descartado ul li::before { background: var(--muted); }
+
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+  margin-bottom: 5vh;
+}
+
+/* ============================================================
+   PILARES (S3) - 2x2 grid
+   ============================================================ */
+.pillar-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 2px;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+
+.pillar {
+  padding: 44px 36px;
+  background: var(--cream-soft);
+  position: relative;
+  transition: background .4s, transform .4s;
+  cursor: default;
+}
+.pillar:hover {
+  background: var(--yellow);
+  transform: scale(1.01);
+  z-index: 2;
+}
+.pillar::before {
+  content: attr(data-num);
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  color: var(--coral);
+  display: block;
+  margin-bottom: 16px;
+  letter-spacing: .1em;
+}
+.pillar h3 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 1.75rem;
+  margin-bottom: 14px;
+  line-height: 1.1;
+}
+.pillar p {
+  font-size: .92rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+}
+
+/* ============================================================
+   NAMING TABLE (S4)
+   ============================================================ */
+.naming-table {
+  border-top: 1px solid var(--ink);
+  margin-top: 3vh;
+}
+.naming-row {
+  display: grid;
+  grid-template-columns: 1.1fr 2fr 1.5fr 1.2fr;
+  border-bottom: 1px solid var(--line);
+  padding: 22px 8px;
+  transition: all .4s cubic-bezier(.2,.7,.2,1);
+  align-items: center;
+  cursor: default;
+  position: relative;
+}
+.naming-row:hover {
+  background: var(--cream-soft);
+  padding-left: 24px;
+  padding-right: 24px;
+}
+.naming-row.header {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+  border-bottom: 1px solid var(--ink);
+  padding: 14px 8px;
+}
+.naming-row.header:hover { background: transparent; padding-left: 8px; padding-right: 8px; }
+
+.naming-row .name {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 1.3rem;
+}
+.naming-row.selected .name {
+  color: var(--coral);
+  font-weight: 500;
+  font-size: 2rem;
+}
+.naming-row.selected {
+  background: var(--ink);
+  color: var(--cream);
+  margin: 0 -8px;
+  padding: 28px 16px;
+}
+.naming-row.selected:hover {
+  background: var(--ink);
+  padding: 28px 32px;
+}
+.naming-row.selected .name { color: var(--yellow); }
+
+.verdict {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+.verdict.win { background: var(--yellow); color: var(--ink); border-color: var(--yellow); font-weight: 500; }
+.verdict.bad { color: var(--muted); }
+.verdict.mid { color: var(--coral); }
+
+/* ============================================================
+   POSICIONAMIENTO (S5) - dark + 3 layers
+   ============================================================ */
+.position-stack {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1fr;
+  gap: 28px;
+  margin-top: 5vh;
+}
+.position-card {
+  padding: 32px;
+  border: 1px solid rgba(244,234,218,.2);
+  position: relative;
+  overflow: hidden;
+  transition: transform .5s cubic-bezier(.2,.7,.2,1);
+}
+.position-card:hover {
+  transform: translateY(-8px);
+}
+.position-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(135deg, var(--coral) 0%, transparent 60%);
+  opacity: 0;
+  transition: opacity .5s;
+}
+.position-card:hover::before { opacity: .15; }
+
+.position-card h3 {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--yellow);
+  margin-bottom: 18px;
+  font-weight: 500;
+}
+.position-card h4 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 1.75rem;
+  margin-bottom: 14px;
+  line-height: 1.1;
+  position: relative;
+  z-index: 2;
+}
+.position-card p {
+  font-size: .92rem;
+  line-height: 1.55;
+  color: rgba(244,234,218,.75);
+  position: relative;
+  z-index: 2;
+}
+
+/* ============================================================
+   MERCADO (S6)
+   ============================================================ */
+.market-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 24px;
+  margin-top: 4vh;
+}
+.market-card {
+  background: var(--cream-soft);
+  padding: 32px;
+  border: 1px solid var(--line);
+  position: relative;
+  transition: all .5s cubic-bezier(.2,.7,.2,1);
+}
+.market-card:hover {
+  background: var(--coral);
+  color: var(--cream);
+  transform: translateY(-8px);
+  box-shadow: var(--shadow);
+}
+.market-card:hover .market-tag,
+.market-card:hover .market-meta,
+.market-card:hover p { color: rgba(244,234,218,.9); }
+.market-card:hover .market-value { color: var(--yellow); }
+.market-card:hover .market-capture { background: var(--yellow); color: var(--ink); }
+
+.market-tag {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--coral);
+  margin-bottom: 14px;
+  transition: color .5s;
+}
+.market-card h3 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 2rem;
+  margin-bottom: 8px;
+}
+.market-value {
+  font-family: 'Fraunces', serif;
+  font-size: 2.4rem;
+  font-weight: 400;
+  color: var(--coral);
+  line-height: 1;
+  margin-bottom: 6px;
+  transition: color .5s;
+}
+.market-meta {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .1em;
+  color: var(--muted);
+  margin-bottom: 18px;
+}
+.market-card p {
+  font-size: .88rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  margin-bottom: 22px;
+}
+.market-capture {
+  display: inline-block;
+  background: var(--ink);
+  color: var(--yellow);
+  padding: 10px 18px;
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  font-weight: 500;
+  transition: all .5s;
+}
+
+.benchmarks {
+  margin-top: 5vh;
+  padding-top: 3vh;
+  border-top: 1px solid var(--line);
+  display: grid;
+  grid-template-columns: auto 1fr 1fr;
+  gap: 40px;
+  align-items: center;
+}
+.benchmark-label {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+.benchmark {
+  display: flex;
+  align-items: baseline;
+  gap: 16px;
+}
+.benchmark .country {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 1.3rem;
+}
+.benchmark .volume {
+  font-family: 'Fraunces', serif;
+  font-size: 1.6rem;
+  color: var(--coral);
+  font-weight: 500;
+}
+.benchmark .caption {
+  font-size: .78rem;
+  color: var(--muted);
+  margin-left: auto;
+  max-width: 200px;
+  line-height: 1.4;
+  text-align: right;
+}
+
+/* ============================================================
+   GEOGRAFÍA (S7) - split
+   ============================================================ */
+.geo-split {
+  display: grid;
+  grid-template-columns: 1.2fr 1fr;
+  gap: 6vw;
+  margin-top: 4vh;
+  align-items: start;
+}
+.geo-visual {
+  position: relative;
+  aspect-ratio: 1 / 1.1;
+  background: var(--ink);
+  overflow: hidden;
+}
+.geo-visual svg {
+  width: 100%; height: 100%;
+  display: block;
+}
+.geo-pulse {
+  fill: var(--coral);
+  animation: geoPulse 2s ease-in-out infinite;
+  transform-origin: center;
+}
+@keyframes geoPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .4; }
+}
+.geo-ring {
+  fill: none;
+  stroke: var(--yellow);
+  stroke-width: 1;
+  animation: geoRing 2.5s ease-out infinite;
+  transform-origin: center;
+}
+@keyframes geoRing {
+  0% { r: 6; opacity: 1; }
+  100% { r: 50; opacity: 0; }
+}
+
+.geo-list {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+.geo-item {
+  padding-top: 22px;
+  border-top: 1px solid var(--line);
+}
+.geo-item .num {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  color: var(--coral);
+  font-size: 1.1rem;
+  display: block;
+  margin-bottom: 4px;
+}
+.geo-item h4 {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  margin-bottom: 14px;
+  color: var(--ink);
+  font-weight: 500;
+}
+.geo-item p {
+  font-family: 'Fraunces', serif;
+  font-size: 1.05rem;
+  line-height: 1.5;
+}
+
+/* ============================================================
+   ARQUITECTURA (S8)
+   ============================================================ */
+.launch-arch {
+  display: grid;
+  grid-template-columns: 1fr 2fr 1fr;
+  gap: 24px;
+  margin-top: 4vh;
+  align-items: stretch;
+}
+.phase {
+  padding: 28px;
+  border: 1px solid rgba(244,234,218,.2);
+  background: rgba(244,234,218,.04);
+  display: flex;
+  flex-direction: column;
+}
+.phase h4 {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--yellow);
+  margin-bottom: 16px;
+}
+.phase p {
+  font-size: .9rem;
+  line-height: 1.5;
+  color: rgba(244,234,218,.8);
+}
+
+.phase-middle {
+  background: var(--coral);
+  color: var(--cream);
+  border-color: var(--coral);
+  padding: 28px 32px;
+}
+.phase-middle h4 {
+  color: var(--yellow);
+}
+.simultaneous {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-top: 16px;
+}
+.sim-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 12px 16px;
+  background: rgba(255,255,255,.12);
+  border-left: 2px solid var(--yellow);
+  transition: all .4s;
+  cursor: default;
+}
+.sim-row:hover {
+  background: var(--yellow);
+  color: var(--ink);
+  transform: translateX(6px);
+}
+.sim-row:hover .sim-status {
+  background: var(--coral);
+  color: var(--cream);
+}
+.sim-num {
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  font-weight: 500;
+  opacity: .7;
+  min-width: 28px;
+}
+.sim-name {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 1.15rem;
+  flex: 1;
+}
+.sim-status {
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  background: var(--yellow);
+  color: var(--ink);
+  padding: 4px 10px;
+  transition: all .4s;
+  font-weight: 500;
+}
+
+.launch-note {
+  margin-top: 3vh;
+  font-size: .82rem;
+  color: rgba(244,234,218,.6);
+  font-style: italic;
+  padding-top: 2vh;
+  border-top: 1px dashed rgba(244,234,218,.2);
+}
+
+/* ============================================================
+   ECOSISTEMA (S9)
+   ============================================================ */
+.eco-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.3fr;
+  gap: 5vw;
+  margin-top: 4vh;
+}
+
+.eco-right {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  align-content: start;
+}
+.eco-node {
+  padding: 24px;
+  background: var(--cream-soft);
+  border: 1px solid var(--line);
+  transition: all .4s;
+}
+.eco-node:hover {
+  background: var(--coral);
+  color: var(--cream);
+  transform: translateY(-4px);
+}
+.eco-node:hover h4, .eco-node:hover p { color: var(--cream); }
+.eco-node h4 {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--coral);
+  margin-bottom: 8px;
+}
+.eco-node:hover h4 { color: var(--yellow); }
+.eco-node p {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 1.1rem;
+  color: var(--ink);
+}
+
+.eco-main {
+  background: var(--ink);
+  color: var(--cream);
+  padding: 36px;
+  border: 1px solid var(--ink);
+}
+.eco-main .eco-tag {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--yellow);
+  margin-bottom: 14px;
+}
+.eco-main h3 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 2rem;
+  line-height: 1.1;
+  margin-bottom: 18px;
+  color: var(--cream);
+}
+.eco-main p {
+  font-size: .9rem;
+  color: rgba(244,234,218,.8);
+  line-height: 1.5;
+  margin-bottom: 24px;
+}
+
+.capacity-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px;
+  padding-top: 20px;
+  border-top: 1px solid rgba(244,234,218,.15);
+}
+.cap-item .cap-label {
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: rgba(244,234,218,.55);
+  margin-bottom: 6px;
+}
+.cap-item .cap-value {
+  font-family: 'Fraunces', serif;
+  font-size: 1.4rem;
+  color: var(--yellow);
+  font-weight: 500;
+}
+
+/* ============================================================
+   ARTISTA (S10)
+   ============================================================ */
+.artist-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-top: 4vh;
+}
+.artist-side {
+  padding: 36px;
+  position: relative;
+  transition: all .5s;
+}
+.artist-side.bad {
+  background: var(--cream-dark);
+  color: var(--muted);
+}
+.artist-side.good {
+  background: var(--coral);
+  color: var(--cream);
+}
+.artist-side .tag {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  margin-bottom: 18px;
+}
+.artist-side.good .tag { color: var(--yellow); }
+.artist-side h3 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 2rem;
+  margin-bottom: 24px;
+  line-height: 1.1;
+}
+.artist-side.good h3 {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 16px;
+}
+.artist-side.good h3 .equity {
+  font-family: 'Geist Mono', monospace;
+  font-size: 2.5rem;
+  color: var(--yellow);
+  font-weight: 500;
+}
+.artist-aspects {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.aspect {
+  padding: 16px 0;
+  border-top: 1px solid currentColor;
+  opacity: .9;
+}
+.artist-side.good .aspect { border-top-color: rgba(244,234,218,.3); }
+.artist-side.bad .aspect { border-top-color: rgba(122,104,82,.3); }
+.aspect h4 {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.aspect p {
+  font-family: 'Fraunces', serif;
+  font-size: 1rem;
+  line-height: 1.4;
+}
+
+/* ============================================================
+   MOTOR (S11)
+   ============================================================ */
+.motor-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr 1.4fr;
+  gap: 2px;
+  margin-top: 4vh;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.motor-col {
+  padding: 36px;
+  background: var(--cream-soft);
+  transition: all .5s cubic-bezier(.2,.7,.2,1);
+  position: relative;
+  cursor: default;
+}
+.motor-col:hover {
+  background: var(--ink);
+  color: var(--cream);
+  z-index: 2;
+  transform: scale(1.02);
+}
+.motor-col:hover h4 { color: var(--yellow); }
+.motor-col:hover .percent { color: var(--yellow); }
+.motor-col:hover p { color: rgba(244,234,218,.8); }
+
+.motor-col h4 {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--coral);
+  margin-bottom: 18px;
+  transition: color .5s;
+}
+.percent {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 4.5rem;
+  font-weight: 300;
+  line-height: 1;
+  color: var(--ink);
+  margin-bottom: 12px;
+  transition: color .5s;
+}
+.motor-name {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  margin-bottom: 16px;
+}
+.motor-col p {
+  font-size: .88rem;
+  line-height: 1.55;
+  color: var(--ink-soft);
+  transition: color .5s;
+}
+
+/* ============================================================
+   CAP TABLE (S12) - donut
+   ============================================================ */
+.cap-layout {
+  display: grid;
+  grid-template-columns: 1fr 1.2fr;
+  gap: 5vw;
+  margin-top: 4vh;
+  align-items: center;
+}
+.donut-wrap {
+  position: relative;
+  aspect-ratio: 1;
+  max-width: 480px;
+}
+.donut-center {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+.donut-center .dc-label {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .28em;
+  text-transform: uppercase;
+  color: var(--muted);
+  margin-bottom: 6px;
+}
+.donut-center .dc-name {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 2.5rem;
+  color: var(--coral);
+  line-height: 1;
+}
+
+.cap-legend {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.legend-row {
+  display: grid;
+  grid-template-columns: 80px 1fr auto;
+  gap: 20px;
+  align-items: center;
+  padding-bottom: 18px;
+  border-bottom: 1px solid var(--line);
+  cursor: default;
+  transition: all .3s;
+}
+.legend-row:hover {
+  padding-left: 8px;
+  border-bottom-color: var(--coral);
+}
+.legend-percent {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 2rem;
+  line-height: 1;
+  color: var(--coral);
+}
+.legend-row.yellow .legend-percent { color: var(--yellow-warm); }
+.legend-row.ink .legend-percent { color: var(--ink); }
+.legend-name {
+  font-family: 'Fraunces', serif;
+  font-size: 1.1rem;
+  line-height: 1.3;
+}
+.legend-name small {
+  display: block;
+  font-size: .7rem;
+  color: var(--muted);
+  font-family: 'Geist Mono', monospace;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  margin-top: 4px;
+  font-style: normal;
+}
+.legend-status {
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--muted);
+  text-align: right;
+  max-width: 120px;
+  line-height: 1.4;
+}
+
+.cap-logic {
+  margin-top: 4vh;
+  padding: 28px;
+  background: var(--ink);
+  color: var(--cream);
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 32px;
+  align-items: center;
+}
+.cap-logic h4 {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .25em;
+  text-transform: uppercase;
+  color: var(--yellow);
+}
+.cap-logic p {
+  font-family: 'Fraunces', serif;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: rgba(244,234,218,.9);
+}
+
+/* ============================================================
+   VALORACIÓN (S13) - big number
+   ============================================================ */
+#valoracion {
+  justify-content: center;
+  text-align: center;
+}
+.valuation-big {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-weight: 300;
+  font-size: clamp(5rem, 16vw, 14rem);
+  line-height: .9;
+  color: var(--yellow);
+  margin: 4vh 0 2vh;
+  letter-spacing: -.04em;
+  position: relative;
+  display: inline-block;
+}
+.valuation-big::before {
+  content: 'CASO BASE';
+  position: absolute;
+  top: -20px; left: 50%;
+  transform: translateX(-50%);
+  font-family: 'Geist Mono', monospace;
+  font-size: 11px;
+  letter-spacing: .3em;
+  color: var(--cream);
+  opacity: .5;
+  font-style: normal;
+}
+
+.valuation-steps {
+  display: flex;
+  justify-content: center;
+  gap: 40px;
+  margin: 3vh 0;
+  flex-wrap: wrap;
+}
+.val-step {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 1.2rem;
+  color: var(--cream);
+  transition: color .3s;
+  cursor: default;
+}
+.val-step:hover { color: var(--yellow); }
+.val-step .num {
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  color: var(--yellow);
+  border: 1px solid var(--yellow);
+  padding: 4px 8px;
+  font-style: normal;
+  letter-spacing: .1em;
+}
+
+.valuation-note {
+  font-family: 'Fraunces', serif;
+  font-size: 1rem;
+  line-height: 1.55;
+  color: rgba(244,234,218,.75);
+  max-width: 720px;
+  margin: 2vh auto 0;
+}
+
+/* ============================================================
+   RIESGOS (S14)
+   ============================================================ */
+.risk-table {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin-top: 4vh;
+  background: var(--line);
+  border: 1px solid var(--line);
+}
+.risk-row {
+  display: grid;
+  grid-template-columns: 60px 1fr 1fr;
+  background: var(--cream-soft);
+  transition: background .4s;
+}
+.risk-row:hover { background: var(--cream); }
+.risk-num {
+  padding: 28px;
+  background: var(--coral);
+  color: var(--yellow);
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+}
+.risk-cell {
+  padding: 28px;
+  position: relative;
+}
+.risk-cell.risk h4 { color: var(--coral); }
+.risk-cell.mit h4 { color: var(--ink); background: var(--yellow); display: inline-block; padding: 4px 10px; }
+.risk-cell.mit { background: rgba(249,216,74,.08); }
+.risk-cell h4 {
+  font-family: 'Geist Mono', monospace;
+  font-size: 9px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+  font-weight: 500;
+}
+.risk-cell h5 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 1.2rem;
+  margin-bottom: 10px;
+  line-height: 1.2;
+}
+.risk-cell p {
+  font-size: .88rem;
+  line-height: 1.5;
+  color: var(--ink-soft);
+}
+
+.risk-head {
+  display: grid;
+  grid-template-columns: 60px 1fr 1fr;
+  background: var(--ink);
+  color: var(--cream);
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+}
+.risk-head div { padding: 14px 28px; }
+
+/* ============================================================
+   CIERRE (S15)
+   ============================================================ */
+#cierre {
+  background: var(--coral);
+  color: var(--cream);
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+}
+#cierre .section-head { align-items: center; text-align: center; margin-bottom: 3vh; }
+#cierre .eyebrow { color: var(--yellow); justify-content: center; }
+#cierre .eyebrow::before, #cierre .eyebrow::after {
+  content: '';
+  width: 28px; height: 1px;
+  background: currentColor;
+}
+#cierre h2 {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: clamp(2.5rem, 6vw, 5rem);
+  color: var(--yellow);
+  margin: 3vh 0;
+}
+.next-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  max-width: 720px;
+  margin: 3vh auto;
+  text-align: left;
+}
+.step-row {
+  display: grid;
+  grid-template-columns: 40px 1fr;
+  gap: 20px;
+  padding: 20px 0;
+  border-top: 1px solid rgba(244,234,218,.25);
+  transition: all .4s;
+}
+.step-row:hover {
+  padding-left: 16px;
+  border-top-color: var(--yellow);
+}
+.step-row .step-num {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 1.5rem;
+  color: var(--yellow);
+}
+.step-row p {
+  font-family: 'Fraunces', serif;
+  font-size: 1.1rem;
+  line-height: 1.45;
+}
+
+.cierre-tag {
+  margin-top: 5vh;
+  font-family: 'Geist Mono', monospace;
+  font-size: 12px;
+  letter-spacing: .35em;
+  text-transform: uppercase;
+  padding: 12px 24px;
+  border: 1px solid var(--yellow);
+  color: var(--yellow);
+  display: inline-block;
+  position: relative;
+  overflow: hidden;
+}
+.cierre-tag::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--yellow);
+  transform: translateX(-100%);
+  transition: transform .5s cubic-bezier(.7,0,.3,1);
+}
+.cierre-tag:hover::before { transform: translateX(0); }
+.cierre-tag span { position: relative; z-index: 2; transition: color .5s; }
+.cierre-tag:hover span { color: var(--coral); }
+
+/* ============================================================
+   FOOTER
+   ============================================================ */
+.footer {
+  background: var(--ink);
+  color: var(--cream);
+  padding: 60px 40px;
+  text-align: center;
+  font-family: 'Geist Mono', monospace;
+  font-size: 10px;
+  letter-spacing: .3em;
+  text-transform: uppercase;
+}
+.footer .wm {
+  font-family: 'Fraunces', serif;
+  font-style: italic;
+  font-size: 4rem;
+  color: var(--coral);
+  margin-bottom: 20px;
+  letter-spacing: 0;
+  text-transform: lowercase;
+  font-weight: 300;
+}
+
+/* ============================================================
+   RESPONSIVE
+   ============================================================ */
+@media (max-width: 900px) {
+  section { padding: 10vh 6vw; }
+  .two-col, .pillar-grid, .position-stack, .market-grid,
+  .geo-split, .launch-arch, .eco-layout, .motor-grid,
+  .cap-layout, .artist-compare {
+    grid-template-columns: 1fr !important;
+  }
+  .naming-row { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .naming-row .disp, .naming-row.header .disp { display: none; }
+  .risk-row { grid-template-columns: 40px 1fr; }
+  .risk-head { grid-template-columns: 40px 1fr; }
+  .risk-head div:last-child, .risk-row .risk-cell.mit { grid-column: 2; }
+  .nav-dots { display: none; }
+  .benchmarks { grid-template-columns: 1fr; gap: 16px; }
+}
+</style>
+</head>
+<body>
+
+<!-- PROGRESO -->
+<div class="progress-bar" id="progress"></div>
+
+<!-- BARRA SUPERIOR -->
+<div class="top-bar">
+  <span class="brand">thea</span>
+  <span>Memorando · Confidencial · Marzo 2026</span>
+</div>
+
+<!-- NAVEGACIÓN LATERAL -->
+<nav class="nav-dots" id="navDots"></nav>
+
+<!-- ============================================================
+     S1 · COVER
+     ============================================================ -->
+<section id="cover" data-label="Cover">
+  <div class="cover-mesh"></div>
+
+  <div class="cover-top">
+    <span><i class="dot"></i>Memorando de inversión</span>
+    <span>Estrictamente confidencial</span>
+  </div>
+
+  <div class="cover-center">
+    <div class="cover-eyebrow">Plataforma de Bebidas RTD &nbsp;·&nbsp; Expansión Cultural</div>
+    <div class="thea-wordmark"><span>t</span><span>h</span><span>e</span><span>a</span></div>
+    <div class="cover-tagline">La plataforma, no el proyecto.</div>
+  </div>
+
+  <div class="cover-meta">
+    <span>Marzo 2026</span>
+    <span>Documento no vinculante</span>
+  </div>
+
+  <div class="scroll-hint">Descender</div>
+</section>
+
+<!-- ============================================================
+     S2 · TESIS
+     ============================================================ -->
+<section id="tesis" data-label="Tesis">
+  <span class="section-num">01</span>
+  <div class="section-head reveal">
+    <div class="eyebrow">01 · La Tesis</div>
+    <h1 class="title-display">La <em>plataforma</em>,<br>no el proyecto.</h1>
+  </div>
+
+  <div class="two-col reveal-stagger">
+    <div class="col-block descartado">
+      <h3>— Lo que descartamos</h3>
+      <ul>
+        <li>Un lanzamiento puntual apoyado en fama.</li>
+        <li>Una campaña promocional de corto recorrido.</li>
+        <li>Una marca de celebridad sin infraestructura propia.</li>
+      </ul>
+    </div>
+    <div class="col-block">
+      <h3>→ El foco</h3>
+      <ul>
+        <li>Entrada estructurada a una categoría RTD validada.</li>
+        <li>Operación con capacidad de monetizar distribución, rotación y expansión regional.</li>
+        <li>Base operativa sólida apalancada por un activo cultural de alto alcance.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S3 · PILARES
+     ============================================================ -->
+<section id="pilares" data-label="Pilares" class="bg-coral">
+  <span class="section-num" style="color: var(--cream);">02</span>
+  <div class="section-head reveal">
+    <div class="eyebrow">02 · Los Pilares</div>
+    <h1 class="title-display">Cuatro pilares de<br><em>retorno y mitigación.</em></h1>
+  </div>
+
+  <div class="pillar-grid reveal-stagger">
+    <div class="pillar" data-num="I">
+      <h3>Demanda estructural</h3>
+      <p>La categoría RTD crece sostenidamente por conveniencia y bienestar, capturando ocasiones de consumo diario.</p>
+    </div>
+    <div class="pillar" data-num="II">
+      <h3>Ejecución sobre invención</h3>
+      <p>Diferenciarse no exige inventar un hábito nuevo, sino ejecutar mejor sobre una lógica que el mercado ya compra.</p>
+    </div>
+    <div class="pillar" data-num="III">
+      <h3>Aceleración cultural</h3>
+      <p>Un artista de alcance internacional reduce el costo y el tiempo de construcción de marca y apertura comercial.</p>
+    </div>
+    <div class="pillar" data-num="IV">
+      <h3>Músculo operativo</h3>
+      <p>El riesgo baja al contar con un equipo con infraestructura, canales y experiencia real en bebidas masivas.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S4 · NAMING
+     ============================================================ -->
+<section id="naming" data-label="Naming">
+  <span class="section-num">03</span>
+  <div class="section-head reveal">
+    <div class="eyebrow">03 · Naming</div>
+    <h1 class="title-display">¿Por qué <em>Thea</em>?</h1>
+    <p class="lead">Diagnóstico comparativo frente a cinco alternativas evaluadas.</p>
+  </div>
+
+  <div class="naming-table reveal">
+    <div class="naming-row header">
+      <div>Nombre</div>
+      <div class="disp">Concepto</div>
+      <div class="disp">Disponibilidad legal</div>
+      <div>Veredicto</div>
+    </div>
+    <div class="naming-row">
+      <div class="name">Zengi</div>
+      <div class="disp">Inventado · Zen + Energy</div>
+      <div class="disp">Muy alta</div>
+      <div><span class="verdict bad">Descartado</span></div>
+    </div>
+    <div class="naming-row">
+      <div class="name">Zenth</div>
+      <div class="disp">Zenith + Zen</div>
+      <div class="disp">Prácticamente nula</div>
+      <div><span class="verdict bad">Descartado</span></div>
+    </div>
+    <div class="naming-row">
+      <div class="name">Stevia Flow</div>
+      <div class="disp">Descriptivo</div>
+      <div class="disp">Difícil · req. mixta</div>
+      <div><span class="verdict mid">Riesgo alto</span></div>
+    </div>
+    <div class="naming-row">
+      <div class="name">Native</div>
+      <div class="disp">Saludable</div>
+      <div class="disp">Saturado internacional</div>
+      <div><span class="verdict mid">Dificultad</span></div>
+    </div>
+    <div class="naming-row">
+      <div class="name">Strive</div>
+      <div class="disp">Esfuerzo</div>
+      <div class="disp">Genérico</div>
+      <div><span class="verdict bad">Débil</span></div>
+    </div>
+    <div class="naming-row selected">
+      <div class="name">thea</div>
+      <div class="disp">Latín botánico · corto, dinámico</div>
+      <div class="disp">Alta · sin conflictos en RTD</div>
+      <div><span class="verdict win">✓ Seleccionado</span></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S5 · POSICIONAMIENTO
+     ============================================================ -->
+<section id="posicionamiento" data-label="Posicionamiento" class="bg-ink">
+  <span class="section-num" style="color: var(--cream);">04</span>
+  <div class="section-head reveal">
+    <div class="eyebrow">04 · Posicionamiento</div>
+    <h1 class="title-display">Acceso <em>masivo</em>,<br>no aspiracional.</h1>
+  </div>
+
+  <div class="position-stack reveal-stagger">
+    <div class="position-card">
+      <h3>— El producto base</h3>
+      <h4>Té helado clásico.</h4>
+      <p>Perfiles de sabor familiares que el mercado ya reconoce. No forzamos hábito nuevo; penetramos ocasiones de hidratación y consumo diario existentes.</p>
+    </div>
+    <div class="position-card">
+      <h3>— La identidad</h3>
+      <h4>Latina, global y accesible.</h4>
+      <p>Capacidad real de competir por precio, visibilidad en anaquel y recordación frente a incumbentes establecidos.</p>
+    </div>
+    <div class="position-card">
+      <h3>— La capa técnica</h3>
+      <h4>Probióticos como upside.</h4>
+      <p>Se mantiene como upside técnico si márgenes y regulación lo permiten. El caso base es rentable sin depender de este atributo.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S6 · MERCADO
+     ============================================================ -->
+<section id="mercado" data-label="Mercado">
+  <span class="section-num">05</span>
+  <div class="section-head reveal">
+    <div class="eyebrow">05 · Mercado</div>
+    <h1 class="title-display">Dimensionamiento y<br><em>estrategia de mercados.</em></h1>
+    <p class="lead">Mercados de arranque simultáneo. Fuente: Euromonitor 2025 · estudio de mercado del proyecto.</p>
+  </div>
+
+  <div class="market-grid reveal-stagger">
+    <div class="market-card">
+      <div class="market-tag">La base</div>
+      <h3>Colombia</h3>
+      <div class="market-value" data-count="180" data-prefix="USD $" data-suffix="M" data-range="120–">USD $120–180M</div>
+      <div class="market-meta">38,2M Lts</div>
+      <p>Categoría en desarrollo. Postobón domina 77,8%. Presión por formatos sin azúcar y expansión de discounters abre espacio de entrada.</p>
+      <div class="market-capture">Captura 5% · $6–9M</div>
+    </div>
+    <div class="market-card">
+      <div class="market-tag">Epicentro cultural</div>
+      <h3>Puerto Rico</h3>
+      <div class="market-value">USD $50–65M</div>
+      <div class="market-meta">18–25M Lts &nbsp;·&nbsp; +5–7%</div>
+      <p>Crecimiento 5–7%. Escala comercial manejable y densidad ideal para validación internacional desde el arranque.</p>
+      <div class="market-capture">Captura 5% · $2,5–3,25M</div>
+    </div>
+    <div class="market-card">
+      <div class="market-tag">El escalamiento</div>
+      <h3>Estados Unidos</h3>
+      <div class="market-value">USD $13,7B</div>
+      <div class="market-meta">Mercado total RTD</div>
+      <p>Mayor potencial económico. Entrada disciplinada por estados y rutas segmentadas. No se asume captura nacional en Día 1.</p>
+      <div class="market-capture">Captura 5% · $685M</div>
+    </div>
+  </div>
+
+  <div class="benchmarks reveal">
+    <div class="benchmark-label">Benchmarks<br>de madurez</div>
+    <div class="benchmark">
+      <span class="country">España</span>
+      <span class="volume">247,6M Lts</span>
+      <span class="caption">Referente europeo · consolidación de la categoría.</span>
+    </div>
+    <div class="benchmark">
+      <span class="country">México</span>
+      <span class="volume">302,5M Lts</span>
+      <span class="caption">Techo latino · madurez masiva sostenida.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S7 · GEOGRAFÍA
+     ============================================================ -->
+<section id="geografia" data-label="Geografía" class="bg-coral">
+  <span class="section-num" style="color: var(--cream);">06</span>
+  <div class="section-head reveal">
+    <div class="eyebrow">06 · Geografía Estratégica</div>
+    <h1 class="title-display"><em>Puerto Rico:</em><br>no es apéndice, es epicentro.</h1>
+    <p class="lead">Cumple dos funciones simultáneas. Si una falla, la tesis internacional pierde coherencia.</p>
+  </div>
+
+  <div class="geo-split">
+    <div class="geo-visual reveal">
+      <svg viewBox="0 0 400 440" xmlns="http://www.w3.org/2000/svg">
+        <!-- Grid background -->
+        <defs>
+          <pattern id="grid" width="20" height="20" patternUnits="userSpaceOnUse">
+            <path d="M 20 0 L 0 0 0 20" fill="none" stroke="rgba(244,234,218,0.08)" stroke-width="0.5"/>
+          </pattern>
+        </defs>
+        <rect width="400" height="440" fill="url(#grid)"/>
+
+        <!-- Connecting lines -->
+        <line x1="100" y1="340" x2="240" y2="230" stroke="rgba(249,216,74,0.3)" stroke-width="1" stroke-dasharray="3 4"/>
+        <line x1="240" y1="230" x2="180" y2="110" stroke="rgba(249,216,74,0.3)" stroke-width="1" stroke-dasharray="3 4"/>
+
+        <!-- Colombia -->
+        <circle cx="100" cy="340" r="8" fill="#F4EADA" opacity="0.9"/>
+        <text x="115" y="345" fill="#F4EADA" font-family="Geist Mono" font-size="10" letter-spacing="2" opacity="0.8">COLOMBIA · BASE</text>
+
+        <!-- Estados Unidos -->
+        <circle cx="180" cy="110" r="8" fill="#F4EADA" opacity="0.9"/>
+        <text x="195" y="115" fill="#F4EADA" font-family="Geist Mono" font-size="10" letter-spacing="2" opacity="0.8">EE.UU. · ESCALA</text>
+
+        <!-- Puerto Rico - highlighted -->
+        <circle class="geo-ring" cx="240" cy="230" r="6" />
+        <circle class="geo-ring" cx="240" cy="230" r="6" style="animation-delay: 0.8s;"/>
+        <circle class="geo-ring" cx="240" cy="230" r="6" style="animation-delay: 1.6s;"/>
+        <circle class="geo-pulse" cx="240" cy="230" r="12"/>
+        <circle cx="240" cy="230" r="6" fill="#F9D84A"/>
+        <text x="260" y="235" fill="#F9D84A" font-family="Geist Mono" font-size="11" letter-spacing="2" font-weight="500">PUERTO RICO</text>
+        <text x="260" y="250" fill="#F9D84A" font-family="Fraunces" font-style="italic" font-size="14" opacity="0.8">epicentro</text>
+      </svg>
+    </div>
+
+    <div class="geo-list reveal-stagger">
+      <div class="geo-item">
+        <span class="num">I.</span>
+        <h4>El peso cultural</h4>
+        <p>Conexión directa y visceral con la narrativa del artista. Es la fuente de legitimidad indispensable para el despliegue de visibilidad internacional.</p>
+      </div>
+      <div class="geo-item">
+        <span class="num">II.</span>
+        <h4>El requisito comercial</h4>
+        <p>Escala real de USD $50–65M (18–25M Lts). Si Puerto Rico no avanza en anaqueles, la tesis internacional pierde su principal vector de coherencia.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S8 · ARQUITECTURA DE LANZAMIENTO
+     ============================================================ -->
+<section id="arquitectura" data-label="Arquitectura" class="bg-ink">
+  <span class="section-num" style="color: var(--cream);">07</span>
+  <div class="section-head reveal">
+    <div class="eyebrow">07 · Arquitectura de Lanzamiento</div>
+    <h1 class="title-display">La regla de los<br><em>tres mercados.</em></h1>
+    <p class="lead">Cero activación operativa, cero burn rate, hasta que Colombia, Puerto Rico y EE.UU. estén negociados en paralelo.</p>
+  </div>
+
+  <div class="launch-arch reveal-stagger">
+    <div class="phase">
+      <h4>Fase preoperativa</h4>
+      <p>Estructuración legal, formulación, negociación comercial, identidad. Gasto minimizado.</p>
+    </div>
+    <div class="phase phase-middle">
+      <h4>Criterio de arranque simultáneo</h4>
+      <div class="simultaneous">
+        <div class="sim-row"><span class="sim-num">01</span><span class="sim-name">Colombia</span><span class="sim-status">Negociado</span></div>
+        <div class="sim-row"><span class="sim-num">02</span><span class="sim-name">Puerto Rico</span><span class="sim-status">Negociado</span></div>
+        <div class="sim-row"><span class="sim-num">03</span><span class="sim-name">Estados Unidos</span><span class="sim-status">Negociado</span></div>
+      </div>
+    </div>
+    <div class="phase">
+      <h4>Operación</h4>
+      <p>Maquila activa, inventario, marketing recurrente, estructura comercial.</p>
+    </div>
+  </div>
+
+  <div class="launch-note reveal">
+    * Negociado = contraparte identificada · marco regulatorio claro · canal definido · cronograma viable.
+  </div>
+</section>
+
+<!-- ============================================================
+     S9 · ECOSISTEMA
+     ============================================================ -->
+<section id="ecosistema" data-label="Ecosistema">
+  <span class="section-num">08</span>
+  <div class="section-head reveal">
+    <div class="eyebrow">08 · Ecosistema</div>
+    <h1 class="title-display">Abastecimiento y<br><em>ruta al mercado.</em></h1>
+    <p class="lead">Colombia actúa como centro de gravedad productivo. Puerto Rico y EE.UU. definen el despliegue comercial.</p>
+  </div>
+
+  <div class="eco-layout">
+    <div class="eco-main reveal">
+      <div class="eco-tag">Base Colombia · Centro de gravedad</div>
+      <h3>Maquila, empaque,<br>coordinación regulatoria.</h3>
+      <p>Concentra maquila, empaque, coordinación regulatoria y estructura societaria.</p>
+      <div class="capacity-grid">
+        <div class="cap-item">
+          <div class="cap-label">Capacidad</div>
+          <div class="cap-value">50M u/año</div>
+        </div>
+        <div class="cap-item">
+          <div class="cap-label">Velocidad</div>
+          <div class="cap-value">12.000 u/h</div>
+        </div>
+        <div class="cap-item">
+          <div class="cap-label">Certificación</div>
+          <div class="cap-value">ISO 22000</div>
+        </div>
+        <div class="cap-item">
+          <div class="cap-label">Implicación</div>
+          <div class="cap-value">Sin CapEx</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="eco-right reveal-stagger">
+      <div class="eco-node">
+        <h4>Puerto Rico · Puente cultural</h4>
+        <p>Despliegue donde la visibilidad del artista tiene su mayor conversión y legitimidad real.</p>
+      </div>
+      <div class="eco-node">
+        <h4>Estados Unidos · Escala</h4>
+        <p>Entrada disciplinada. Sin sobrepromesas de cobertura nacional. Foco en ruta segmentada y nichos de influencia.</p>
+      </div>
+      <div class="eco-node" style="grid-column: span 2;">
+        <h4>Flujo productivo</h4>
+        <p>Colombia produce y empaca → Puerto Rico activa cultura → Estados Unidos escala comercialmente. Un solo ecosistema, tres palancas.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S10 · ARTISTA
+     ============================================================ -->
+<section id="artista" data-label="Artista">
+  <span class="section-num">09</span>
+  <div class="section-head reveal">
+    <div class="eyebrow">09 · El Artista</div>
+    <h1 class="title-display">Socio <em>estratégico</em>,<br>no endorsement pasivo.</h1>
+    <p class="lead">Incentivos alineados vía equity, no comisiones fijas descorrelacionadas del resultado.</p>
+  </div>
+
+  <div class="artist-compare">
+    <div class="artist-side bad reveal">
+      <div class="tag">— Modelo descartado</div>
+      <h3 style="color: var(--muted);">Endorsement pasivo</h3>
+      <div class="artist-aspects">
+        <div class="aspect">
+          <h4>Estructura</h4>
+          <p>Costo fijo por adelantado. Alto riesgo de capital.</p>
+        </div>
+        <div class="aspect">
+          <h4>Relación</h4>
+          <p>Transaccional. Licencia pasiva de imagen.</p>
+        </div>
+        <div class="aspect">
+          <h4>Incentivo</h4>
+          <p>Cobrar independientemente del resultado de ventas.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="artist-side good reveal">
+      <div class="tag">→ Nuestro modelo</div>
+      <h3>Socio estratégico <span class="equity">25%</span></h3>
+      <div class="artist-aspects">
+        <div class="aspect">
+          <h4>Aceleración</h4>
+          <p>Embajador publicitario activo. Campañas, contenido, activaciones.</p>
+        </div>
+        <div class="aspect">
+          <h4>Protección operativa</h4>
+          <p>No gestiona el día a día. Se subordina a la ejecución técnica.</p>
+        </div>
+        <div class="aspect">
+          <h4>Alineación total</h4>
+          <p>Participa del upside vía equity. Reduce CAC y costo de marca.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S11 · MOTOR DE EJECUCIÓN
+     ============================================================ -->
+<section id="motor" data-label="Motor">
+  <span class="section-num">10</span>
+  <div class="section-head reveal">
+    <div class="eyebrow">10 · Motor de Ejecución</div>
+    <h1 class="title-display">Un ecosistema,<br><em>no solo una cara.</em></h1>
+    <p class="lead">La fama genera prueba. La infraestructura y la marca generan recompra.</p>
+  </div>
+
+  <div class="motor-grid reveal-stagger">
+    <div class="motor-col">
+      <h4>El activo cultural</h4>
+      <div class="percent">25<span style="font-size: .6em;">%</span></div>
+      <div class="motor-name">Artista</div>
+      <p>Visibilidad masiva, legitimidad cultural, apertura de puertas comerciales y aceleración de demanda temprana.</p>
+    </div>
+    <div class="motor-col">
+      <h4>La marca</h4>
+      <div class="percent">25<span style="font-size: .6em;">%</span></div>
+      <div class="motor-name">Alicia · Miguel · Sofía</div>
+      <p>Desarrollo estratégico, lectura de mercado, posicionamiento y marketing. Casos previos validados: LIT, AFTER.</p>
+    </div>
+    <div class="motor-col">
+      <h4>La operación</h4>
+      <div class="percent">50<span style="font-size: .6em;">%</span></div>
+      <div class="motor-name">Hermanos Franco</div>
+      <p>Capacidad comercial, financiera y ejecutiva. Respaldados por experiencia real en distribución masiva (Dismel, Meico) y ecosistema HORECA.</p>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S12 · CAP TABLE
+     ============================================================ -->
+<section id="captable" data-label="Cap Table" class="bg-coral">
+  <span class="section-num" style="color: var(--cream);">11</span>
+  <div class="section-head reveal">
+    <div class="eyebrow">11 · Cap Table</div>
+    <h1 class="title-display">Estructura accionaria<br><em>fundacional.</em></h1>
+  </div>
+
+  <div class="cap-layout">
+    <div class="donut-wrap reveal" style="background: rgba(26,17,8,.15); padding: 20px;">
+      <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+        <!-- Track -->
+        <circle cx="100" cy="100" r="80" fill="none" stroke="rgba(244,234,218,0.15)" stroke-width="28"/>
+
+        <!-- 50% Operación (ink) -->
+        <circle cx="100" cy="100" r="80"
+                fill="none"
+                stroke="#1A1108"
+                stroke-width="28"
+                stroke-dasharray="251.3 502.6"
+                stroke-dashoffset="0"
+                transform="rotate(-90 100 100)"
+                class="donut-arc"
+                style="--len: 251.3;"/>
+
+        <!-- 25% Artista (yellow) -->
+        <circle cx="100" cy="100" r="80"
+                fill="none"
+                stroke="#F9D84A"
+                stroke-width="28"
+                stroke-dasharray="125.65 502.6"
+                stroke-dashoffset="-251.3"
+                transform="rotate(-90 100 100)"
+                class="donut-arc"
+                style="--len: 125.65;"/>
+
+        <!-- 25% Marca (cream) -->
+        <circle cx="100" cy="100" r="80"
+                fill="none"
+                stroke="#F4EADA"
+                stroke-width="28"
+                stroke-dasharray="125.65 502.6"
+                stroke-dashoffset="-376.95"
+                transform="rotate(-90 100 100)"
+                class="donut-arc"
+                style="--len: 125.65;"/>
+      </svg>
+      <div class="donut-center">
+        <div class="dc-label" style="color: var(--cream);">Estructura</div>
+        <div class="dc-name" style="color: var(--yellow);">thea</div>
+        <div style="font-family: 'Geist Mono'; font-size: 10px; letter-spacing: .22em; color: rgba(244,234,218,.6); margin-top: 6px;">SAS · 100%</div>
+      </div>
+    </div>
+
+    <div class="cap-legend reveal-stagger">
+      <div class="legend-row ink">
+        <span class="legend-percent" style="color: var(--ink);">50%</span>
+        <div class="legend-name">Operación<small>Hermanos Franco</small></div>
+        <span class="legend-status">Bolsa de<br>flexibilidad</span>
+      </div>
+      <div class="legend-row yellow">
+        <span class="legend-percent" style="color: var(--yellow);">25%</span>
+        <div class="legend-name">Artista<small>Socio estratégico</small></div>
+        <span class="legend-status">No diluible<br>en fase 1</span>
+      </div>
+      <div class="legend-row">
+        <span class="legend-percent" style="color: var(--cream);">25%</span>
+        <div class="legend-name">Marca<small>Alicia · Miguel · Sofía</small></div>
+        <span class="legend-status">No diluible<br>en fase 1</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="cap-logic reveal" style="margin-top: 5vh;">
+    <h4>Lógica de inversión<br>y protección</h4>
+    <p>Si entra un inversionista financiero, el equity sale del bloque operativo del 50%. Esto protege la alineación del artista y del equipo creador, evitando dilución forzada en la primera ronda de capital.</p>
+  </div>
+</section>
+
+<!-- ============================================================
+     S13 · VALORACIÓN
+     ============================================================ -->
+<section id="valoracion" data-label="Valoración" class="bg-ink">
+  <span class="section-num" style="color: var(--cream);">12</span>
+
+  <div class="reveal" style="text-align: center;">
+    <div class="eyebrow" style="justify-content: center;">12 · Valoración</div>
+    <h1 class="title-display" style="margin-top: 16px;">Marco económico<br><em>de referencia.</em></h1>
+  </div>
+
+  <div class="valuation-big reveal" style="position: relative;">
+    <span data-count-big="2.30" data-prefix="USD " data-suffix="M">USD 2,30M</span>
+  </div>
+
+  <div class="valuation-steps reveal-stagger">
+    <div class="val-step"><span class="num">01</span>Visibilidad</div>
+    <div class="val-step"><span class="num">02</span>Distribución</div>
+    <div class="val-step"><span class="num">03</span>Volumen</div>
+    <div class="val-step"><span class="num">04</span>Valor</div>
+  </div>
+
+  <p class="valuation-note reveal">
+    Representa la valoración de una compañía estructurada legal y comercialmente, lista para activar el arranque simultáneo en tres mercados. <em>No es la valoración de una operación ya madura.</em> El modelo financiero con escenarios de sensibilidad se abre en fase de <em>due diligence</em>.
+  </p>
+</section>
+
+<!-- ============================================================
+     S14 · RIESGOS
+     ============================================================ -->
+<section id="riesgos" data-label="Riesgos">
+  <span class="section-num">13</span>
+  <div class="section-head reveal">
+    <div class="eyebrow">13 · Riesgos</div>
+    <h1 class="title-display">Mitigación<br><em>estructural.</em></h1>
+  </div>
+
+  <div class="risk-head reveal">
+    <div></div>
+    <div>Riesgo</div>
+    <div>Mitigación</div>
+  </div>
+  <div class="risk-table">
+    <div class="risk-row reveal">
+      <div class="risk-num">I.</div>
+      <div class="risk-cell risk">
+        <h4>— Riesgo</h4>
+        <h5>Ejecución multimercado</h5>
+        <p>Coordinar maquila, artista y tres mercados en paralelo eleva drásticamente la complejidad operativa.</p>
+      </div>
+      <div class="risk-cell mit">
+        <h4>→ Mitigación</h4>
+        <h5>La regla de los tres mercados</h5>
+        <p>Cero activación operativa y cero burn rate hasta tener luz verde negociada simultánea en Colombia, Puerto Rico y Estados Unidos.</p>
+      </div>
+    </div>
+    <div class="risk-row reveal">
+      <div class="risk-num">II.</div>
+      <div class="risk-cell risk">
+        <h4>— Riesgo</h4>
+        <h5>Entrada a mercado</h5>
+        <p>Ninguno de los tres mercados garantiza captura de volumen en fase inicial.</p>
+      </div>
+      <div class="risk-cell mit">
+        <h4>→ Mitigación</h4>
+        <h5>Canales de alta rotación temprana</h5>
+        <p>Foco en precios masivos accesibles y rotación temprana, no en producto premium de nicho difícil de adoptar.</p>
+      </div>
+    </div>
+    <div class="risk-row reveal">
+      <div class="risk-num">III.</div>
+      <div class="risk-cell risk">
+        <h4>— Riesgo</h4>
+        <h5>Efecto celebridad</h5>
+        <p>Sobreestimar que la fama se traduce orgánicamente en demanda efectiva.</p>
+      </div>
+      <div class="risk-cell mit">
+        <h4>→ Mitigación</h4>
+        <h5>Activo subordinado a la tesis operativa</h5>
+        <p>Se exige infraestructura preexistente. El artista acelera, no sustituye un producto y un equipo mal ejecutados.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============================================================
+     S15 · CIERRE
+     ============================================================ -->
+<section id="cierre" data-label="Cierre">
+  <div class="reveal">
+    <div class="eyebrow">14 · Cierre</div>
+    <h2>El siguiente<br>paso lógico.</h2>
+    <p class="lead" style="color: rgba(244,234,218,.88); margin: 0 auto; text-align: center;">Validar el alineamiento estratégico.</p>
+  </div>
+
+  <div class="next-steps reveal-stagger">
+    <div class="step-row">
+      <span class="step-num">I.</span>
+      <p>Abrir la mesa de trabajo formal con management y equipo legal del artista.</p>
+    </div>
+    <div class="step-row">
+      <span class="step-num">II.</span>
+      <p>Revisar los términos del acuerdo de <em>equity</em> al 25% y la lógica de protección de la estructura fundacional.</p>
+    </div>
+    <div class="step-row">
+      <span class="step-num">III.</span>
+      <p>Elevar el proyecto a documentación apta para decisión final de inversión.</p>
+    </div>
+  </div>
+
+  <a href="#cover" class="cierre-tag reveal"><span>Estructurado para escalar</span></a>
+</section>
+
+<!-- FOOTER -->
+<footer class="footer">
+  <div class="wm">thea</div>
+  <div>Memorando de Inversión · Confidencial · Marzo 2026</div>
+  <div style="margin-top: 10px; opacity: .5;">Documento no vinculante</div>
+</footer>
+
+<!-- ============================================================
+     JAVASCRIPT
+     ============================================================ -->
+<script>
+/* ====== PROGRESS BAR ====== */
+const progress = document.getElementById('progress');
+window.addEventListener('scroll', () => {
+  const h = document.documentElement.scrollHeight - window.innerHeight;
+  const p = (window.scrollY / h) * 100;
+  progress.style.width = p + '%';
+}, { passive: true });
+
+/* ====== NAVIGATION DOTS ====== */
+const sections = document.querySelectorAll('section[id]');
+const navDots = document.getElementById('navDots');
+sections.forEach(sec => {
+  const btn = document.createElement('button');
+  btn.className = 'nav-dot';
+  btn.setAttribute('data-label', sec.dataset.label || sec.id);
+  btn.setAttribute('aria-label', 'Ir a ' + (sec.dataset.label || sec.id));
+  btn.addEventListener('click', () => {
+    sec.scrollIntoView({ behavior: 'smooth' });
+  });
+  navDots.appendChild(btn);
+});
+const dotEls = document.querySelectorAll('.nav-dot');
+
+/* ====== ACTIVE SECTION DETECTION ====== */
+const io = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      // Active dot
+      const idx = Array.from(sections).indexOf(entry.target);
+      dotEls.forEach(d => d.classList.remove('active'));
+      if (dotEls[idx]) dotEls[idx].classList.add('active');
+    }
+  });
+}, { threshold: 0.5 });
+sections.forEach(s => io.observe(s));
+
+/* ====== REVEAL ON SCROLL ====== */
+const revealIO = new IntersectionObserver((entries) => {
+  entries.forEach(entry => {
+    if (entry.isIntersecting) {
+      entry.target.classList.add('in');
+
+      // Animate market values
+      const countEls = entry.target.querySelectorAll('[data-count]');
+      countEls.forEach(el => animateCount(el));
+      const bigEls = entry.target.querySelectorAll('[data-count-big]');
+      bigEls.forEach(el => animateBigCount(el));
+
+      revealIO.unobserve(entry.target);
+    }
+  });
+}, { threshold: 0.15, rootMargin: '0px 0px -80px 0px' });
+document.querySelectorAll('.reveal, .reveal-stagger').forEach(el => revealIO.observe(el));
+
+/* ====== ANIMATED COUNTERS ====== */
+function animateCount(el) {
+  const target = parseFloat(el.dataset.count);
+  const prefix = el.dataset.prefix || '';
+  const suffix = el.dataset.suffix || '';
+  const range = el.dataset.range || '';
+  const dur = 1400;
+  const start = performance.now();
+  function tick(now) {
+    const t = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const v = Math.round(target * eased);
+    el.textContent = prefix + range + v + suffix;
+    if (t < 1) requestAnimationFrame(tick);
+    else el.textContent = el.dataset.original || (prefix + range + target + suffix);
+  }
+  // Store original for final
+  if (!el.dataset.original) el.dataset.original = el.textContent;
+  requestAnimationFrame(tick);
+}
+function animateBigCount(el) {
+  const target = parseFloat(el.dataset.countBig);
+  const prefix = el.dataset.prefix || '';
+  const suffix = el.dataset.suffix || '';
+  const dur = 1600;
+  const start = performance.now();
+  const original = el.textContent;
+  function tick(now) {
+    const t = Math.min(1, (now - start) / dur);
+    const eased = 1 - Math.pow(1 - t, 3);
+    const v = (target * eased).toFixed(2).replace('.', ',');
+    el.textContent = prefix + v + suffix;
+    if (t < 1) requestAnimationFrame(tick);
+    else el.textContent = original;
+  }
+  requestAnimationFrame(tick);
+}
+
+/* ====== KEYBOARD NAVIGATION ====== */
+let currentIdx = 0;
+window.addEventListener('keydown', (e) => {
+  // Actualizar currentIdx con base en lo visible
+  sections.forEach((s, i) => {
+    const r = s.getBoundingClientRect();
+    if (r.top <= window.innerHeight * 0.5 && r.bottom > window.innerHeight * 0.5) {
+      currentIdx = i;
+    }
+  });
+  if (e.key === 'ArrowDown' || e.key === 'PageDown' || e.key === ' ') {
+    e.preventDefault();
+    const next = Math.min(currentIdx + 1, sections.length - 1);
+    sections[next].scrollIntoView({ behavior: 'smooth' });
+  } else if (e.key === 'ArrowUp' || e.key === 'PageUp') {
+    e.preventDefault();
+    const prev = Math.max(currentIdx - 1, 0);
+    sections[prev].scrollIntoView({ behavior: 'smooth' });
+  } else if (e.key === 'Home') {
+    e.preventDefault();
+    sections[0].scrollIntoView({ behavior: 'smooth' });
+  } else if (e.key === 'End') {
+    e.preventDefault();
+    sections[sections.length - 1].scrollIntoView({ behavior: 'smooth' });
+  }
+});
+
+/* ====== DONUT ANIMATION ON SCROLL ====== */
+const donutWrap = document.querySelector('.donut-wrap');
+if (donutWrap) {
+  const donutIO = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        const arcs = entry.target.querySelectorAll('.donut-arc');
+        arcs.forEach((a, i) => {
+          const len = a.style.getPropertyValue('--len');
+          a.style.strokeDasharray = '0 502.6';
+          a.style.transition = 'stroke-dasharray 1.4s cubic-bezier(.2,.7,.2,1) ' + (i * 0.2 + 0.3) + 's';
+          requestAnimationFrame(() => {
+            a.style.strokeDasharray = len + ' 502.6';
+          });
+        });
+        donutIO.unobserve(entry.target);
+      }
+    });
+  }, { threshold: 0.3 });
+  donutIO.observe(donutWrap);
+}
+
+/* ====== HOVER GLOW ON COVER WORDMARK ====== */
+const wordmark = document.querySelector('.thea-wordmark');
+if (wordmark) {
+  document.getElementById('cover').addEventListener('mousemove', (e) => {
+    const r = wordmark.getBoundingClientRect();
+    const cx = r.left + r.width/2;
+    const cy = r.top + r.height/2;
+    const dx = (e.clientX - cx) / r.width;
+    const dy = (e.clientY - cy) / r.height;
+    wordmark.style.transform = `translate(${dx * 10}px, ${dy * 10}px)`;
+    wordmark.style.transition = 'transform .4s ease';
+  });
+}
+
+/* ====== SMOOTH HASH LINKS ====== */
+document.querySelectorAll('a[href^="#"]').forEach(a => {
+  a.addEventListener('click', (e) => {
+    const id = a.getAttribute('href').slice(1);
+    const el = document.getElementById(id);
+    if (el) {
+      e.preventDefault();
+      el.scrollIntoView({ behavior: 'smooth' });
+    }
+  });
+});
+
+/* ====== CONSOLE EASTER EGG ====== */
+console.log('%c thea ', 'font-family: serif; font-style: italic; font-size: 48px; color: #F9D84A; background: #F24E1E; padding: 20px 40px;');
+console.log('%c Memorando de Inversión · Confidencial ', 'font-family: monospace; letter-spacing: 2px; color: #F24E1E;');
+</script>
+
+</body>
+</html>
